@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Birikim Simülatörü</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #f5f5f5; padding: 20px; }
+  h1 { text-align: center; color: #2c3e50; }
+  .container { max-width: 400px; margin: auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+  input { width: 100%; padding: 10px; margin: 10px 0; border-radius: 4px; border: 1px solid #ccc; }
+  label span { font-size: 12px; color: #888; display: block; }
+  button { width: 100%; padding: 10px; background: #27ae60; color: #fff; border: none; border-radius: 4px; font-size: 16px; cursor: pointer; }
+  button:hover { background: #2ecc71; }
+  .result { background: #ecf0f1; padding: 15px; margin-top: 15px; border-radius: 4px; text-align: center; font-weight: bold; }
+  .result span { display:block; font-weight: normal; margin-top: 5px; color: #555; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<h1>Birikim Simülatörü</h1>
+<div class="container">
+  <label>Aylık Yatırım (₺):</label>
+  <input type="number" id="monthly" placeholder="Örn: 9000">
+
+  <label>Yıllık Artış (%) <span>Her yıl yatırım yapılacak miktardaki artış</span></label>
+  <input type="number" id="increase" placeholder="Örn: 10">
+
+  <label>Yıllık Getiri (%):</label>
+  <input type="number" id="return" placeholder="Örn: 20">
+
+  <label>Süre (Yıl):</label>
+  <input type="number" id="years" placeholder="Örn: 10">
+
+  <button onclick="calculate()">HESAPLA</button>
+
+  <div class="result" id="result">Sonuç burada gözükecek</div>
+</div>
+
+<script>
+function numberWithDots(x) {
+  return x.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+
+// Yeni fonksiyon: milyon / bin / yüz ayrımlarını doğru Türkçe yazı ile gösterir
+function numberToTurkishWords(num) {
+    const ones = ["","bir","iki","üç","dört","beş","altı","yedi","sekiz","dokuz"];
+    const tens = ["","on","yirmi","otuz","kırk","elli","altmış","yetmiş","seksen","doksan"];
+    const scales = ["","bin","milyon","milyar"];
+
+    if(num == 0) return "Sıfır";
+
+    let str = Math.floor(num).toString();
+    let result = [];
+    let group = 0;
+
+    while(str.length > 0){
+        let chunk = str.length >= 3 ? str.slice(-3) : str;
+        str = str.slice(0, -3);
+        let chunkInt = parseInt(chunk);
+
+        if(chunkInt){
+            let hundredsDigit = Math.floor(chunkInt / 100);
+            let tensDigit = Math.floor((chunkInt % 100) / 10);
+            let onesDigit = chunkInt % 10;
+            let chunkWords = "";
+
+            if(hundredsDigit) chunkWords += (hundredsDigit==1?"yüz":ones[hundredsDigit]+" yüz")+" ";
+            if(tensDigit) chunkWords += tens[tensDigit]+" ";
+            if(onesDigit) chunkWords += ones[onesDigit]+" ";
+
+            if(scales[group]){
+                if(scales[group]=="bin" && chunkInt==1) chunkWords = "bin";
+                else if(group>0) chunkWords += scales[group]+" ";
+            }
+
+            result.unshift(chunkWords.trim());
+        }
+        group++;
+    }
+
+    return result.join(" ").replace(/\s+/g," ").trim().replace(/^./, function(str){ return str.toUpperCase(); });
+}
+
+function calculate() {
+  let monthly = parseFloat(document.getElementById('monthly').value);
+  let increase = parseFloat(document.getElementById('increase').value) / 100;
+  let ret = parseFloat(document.getElementById('return').value) / 100;
+  let years = parseInt(document.getElementById('years').value);
+
+  let total = 0;
+  let monthlyInvestment = monthly;
+
+  for (let i = 1; i <= years; i++) {
+    total = (total + monthlyInvestment * 12) * (1 + ret);
+    monthlyInvestment = monthlyInvestment * (1 + increase);
+  }
+
+  let formatted = numberWithDots(total.toFixed(2));
+  let words = numberToTurkishWords(total.toFixed(0));
+
+  document.getElementById('result').innerHTML = `10 yıl sonunda toplam birikim: ₺${formatted}<span>${words} TL</span>`;
+}
+</script>
+
+</body>
+</html>
